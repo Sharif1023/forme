@@ -1,3 +1,4 @@
+
 services:
   database:
     image: mysql:8.4
@@ -23,7 +24,7 @@ services:
       database:
         condition: service_healthy
     environment:
-      NODE_ENV: production
+      NODE_ENV: ${NODE_ENV:-production}
       API_HOST: 0.0.0.0
       API_PORT: 4000
       APP_URL: ${APP_URL:?Set the public HTTPS storefront origin}
@@ -49,6 +50,18 @@ services:
       - "127.0.0.1:4000:4000"
     volumes:
       - product-uploads:/app/uploads
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PMA_HOST: database
+      PMA_PORT: 3306
+    ports:
+      - "127.0.0.1:8081:80"
 
 volumes:
   mysql-data:
